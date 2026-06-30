@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JFX — Home</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<nav class="topnav">
+  <div class="wrap">
+    <a href="index.html" class="brand"><span class="dot"></span>JFX</a>
+    <div class="nav-links">
+      <a href="index.html">Welcome</a>
+      <a href="home.html" class="active">Home</a>
+      <a href="dashboard.html">Dashboard</a>
+      <a href="#events">Events</a>
+    </div>
+    <div class="nav-cta">
+      <a href="auth.html" class="btn btn-ghost btn-sm">Log in</a>
+      <a href="auth.html" class="btn btn-gold btn-sm">Register</a>
+    </div>
+  </div>
+</nav>
+
+<div class="ticker"><div class="ticker-track"></div></div>
+
+<section class="wrap" style="padding:46px 0 0;">
+  <span class="eyebrow">Content Hub</span>
+  <h1 class="section-title" style="font-size:clamp(26px,4vw,36px); margin-top:6px;">Everything to study before you trade live</h1>
+  <p class="muted" style="margin-top:10px; max-width:560px;">Browse free lessons, save resources for later, and check the market snapshot before your session.</p>
+</section>
+
+<!-- VIDEO FEED -->
+<section class="wrap" style="padding:40px 0 10px;">
+  <div class="section-head">
+    <div><span class="eyebrow">Video Library</span><h2 class="section-title">Watch &amp; learn</h2></div>
+    <a href="auth.html" class="btn btn-ghost btn-sm">Save to dashboard →</a>
+  </div>
+  <div class="grid-4" id="video-feed"></div>
+</section>
+
+<!-- RESOURCES -->
+<section class="wrap" style="padding:40px 0 10px;">
+  <div class="section-head">
+    <div><span class="eyebrow">Resources</span><h2 class="section-title">PDFs, templates &amp; blogs</h2></div>
+  </div>
+  <div class="grid-3" id="resource-feed"></div>
+</section>
+
+<!-- LIVE MARKET DATA -->
+<section class="wrap" style="padding:40px 0 10px;">
+  <div class="section-head">
+    <div><span class="eyebrow">Live Snapshot</span><h2 class="section-title">Market data, top movers</h2></div>
+    <span class="muted" style="font-size:12.5px;font-family:var(--font-mono);">simulated feed</span>
+  </div>
+  <div class="market-grid" id="market-snapshot"></div>
+</section>
+
+<!-- EVENTS -->
+<section id="events" class="wrap" style="padding:40px 0 10px;">
+  <div class="two-col">
+    <div class="glass-strong" style="padding:24px;">
+      <div class="section-head" style="margin-bottom:14px;"><h3 style="font-family:var(--font-display);color:#fff;font-size:17px;">Upcoming events</h3></div>
+      <div id="event-list"></div>
+    </div>
+    <div class="glass-strong" style="padding:24px;">
+      <div class="section-head" style="margin-bottom:14px;"><h3 style="font-family:var(--font-display);color:#fff;font-size:17px;">Latest blog posts</h3></div>
+      <div id="blog-list"></div>
+    </div>
+  </div>
+  <div class="glass-strong" style="padding:24px;margin-top:20px;">
+    <div class="section-head" style="margin-bottom:14px;"><h3 style="font-family:var(--font-display);color:#fff;font-size:17px;">Previous events</h3></div>
+    <div id="past-event-list"></div>
+  </div>
+</section>
+
+<!-- CTA BANNER -->
+<section class="wrap" style="padding:50px 0 70px;">
+  <div class="glass-strong" style="padding:40px; text-align:center;">
+    <h2 class="section-title" style="margin-bottom:10px;">Ready to track your own progress?</h2>
+    <p class="muted" style="margin-bottom:22px;">Create a free account to save videos, unlock premium resources, and get your personal dashboard.</p>
+    <div style="display:flex; gap:14px; justify-content:center; flex-wrap:wrap;">
+      <a href="auth.html" class="btn btn-gold">Register free</a>
+      <a href="auth.html" class="btn btn-ghost">Log in</a>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact" class="wrap" style="padding:0 0 70px;">
+  <div class="contact-grid">
+    <div>
+      <span class="eyebrow">Get in touch</span>
+      <h2 class="section-title" style="margin-bottom:14px;">Questions before you join?</h2>
+      <p class="muted">Send a message and the desk will get back to you within a day. For urgent support, use the Telegram channel in your dashboard once registered.</p>
+    </div>
+    <form class="glass-strong" style="padding:28px;">
+      <div class="field"><label>Full name</label><input type="text" placeholder="Your name"></div>
+      <div class="field"><label>Email</label><input type="email" placeholder="you@email.com"></div>
+      <div class="field"><label>Message</label><textarea rows="4" placeholder="How can we help?"></textarea></div>
+      <button type="button" class="btn btn-gold btn-block" onclick="showToast('Message sent — we will reply within 24h.', 'success')">Send message</button>
+    </form>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div class="footer-bottom" style="border-top:none; padding-top:0;">
+      <span>© 2026 JFX Trading Desk.</span>
+      <span>Educational content only — not financial advice.</span>
+    </div>
+  </div>
+</footer>
+
+<!-- Premium modal (shared) -->
+<div class="modal-overlay" id="premium-modal">
+  <div class="glass-strong modal-box">
+    <span class="modal-close" onclick="closeModal('premium-modal')">✕</span>
+    <div id="pay-step">
+      <h3>This is premium content</h3>
+      <p>Unlock "<span data-premium-title>resource</span>" to view and download.</p>
+      <div class="field"><label>Name</label><input type="text" placeholder="Your name"></div>
+      <div class="field"><label>Email</label><input type="email" placeholder="you@email.com"></div>
+      <button id="pay-btn" class="btn btn-gold btn-block" onclick="mockPayment()">Pay & Unlock (mock)</button>
+    </div>
+    <div id="unlock-step" style="display:none;">
+      <h3>Unlocked 🎉</h3>
+      <p>Payment confirmed. Your download is ready.</p>
+      <button class="btn btn-gold btn-block" onclick="showToast('Downloading file…','success'); closeModal('premium-modal')">Download file</button>
+    </div>
+  </div>
+</div>
+
+<script src="app.js"></script>
+<script>
+  renderVideos("#video-feed");
+  renderResources("#resource-feed");
+  renderMarket("#market-snapshot");
+  renderEvents("#event-list");
+  renderPastEvents("#past-event-list");
+  renderBlogs("#blog-list");
+</script>
+</body>
+</html>

@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JFX — Admin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="dash-shell">
+  <aside class="sidebar">
+    <div class="brand"><span class="dot"></span>JFX <span class="muted" style="font-size:11px;font-weight:500;">/admin</span></div>
+    <a href="#" class="side-link active" onclick="showAdminTab('videos')"><span class="ic">▶</span>Videos</a>
+    <a href="#" class="side-link" onclick="showAdminTab('resources')"><span class="ic">📄</span>Resources</a>
+    <a href="#" class="side-link" onclick="showAdminTab('blogs')"><span class="ic">🖋</span>Blogs</a>
+    <a href="#" class="side-link" onclick="showAdminTab('events')"><span class="ic">📅</span>Events</a>
+    <a href="#" class="side-link" onclick="showAdminTab('faq')"><span class="ic">?</span>FAQ</a>
+    <a href="#" class="side-link" onclick="showAdminTab('analytics')"><span class="ic">📊</span>Analytics</a>
+    <div class="sidebar-bottom">
+      <a href="home.html" class="side-link"><span class="ic">↩</span>Back to site</a>
+    </div>
+  </aside>
+
+  <main class="dash-main">
+    <div class="dash-topbar">
+      <div>
+        <h1>Admin dashboard</h1>
+        <div class="sub">Manage content across the platform.</div>
+      </div>
+    </div>
+
+    <!-- ANALYTICS -->
+    <div class="kpi-grid">
+      <div class="glass kpi">
+        <div class="k-label">Total Users</div>
+        <div class="k-value">2,184</div>
+        <div class="k-delta up" style="color:var(--green)">▲ 6.1% this week</div>
+      </div>
+      <div class="glass kpi">
+        <div class="k-label">Total Downloads</div>
+        <div class="k-value">8,930</div>
+        <div class="k-delta muted">412 today</div>
+      </div>
+      <div class="glass kpi">
+        <div class="k-label">Total Video Views</div>
+        <div class="k-value">41.2k</div>
+        <div class="k-delta up" style="color:var(--green)">▲ 3.4% this week</div>
+      </div>
+      <div class="glass kpi">
+        <div class="k-label">Active Premium</div>
+        <div class="k-value">317</div>
+        <div class="k-delta muted">monthly summary</div>
+      </div>
+    </div>
+
+    <div class="admin-tabs">
+      <div class="admin-tab active" data-admintab="videos">Videos</div>
+      <div class="admin-tab" data-admintab="resources">Resources</div>
+      <div class="admin-tab" data-admintab="blogs">Blog posts</div>
+      <div class="admin-tab" data-admintab="events">Events</div>
+      <div class="admin-tab" data-admintab="faq">FAQs</div>
+    </div>
+
+    <!-- VIDEOS TAB -->
+    <div class="admin-panel" id="admin-videos">
+      <div class="two-col">
+        <div class="glass-strong" style="padding:24px;">
+          <h3 style="font-family:var(--font-display);color:#fff;font-size:16px;margin-bottom:16px;">Add new video</h3>
+          <div class="field"><label>YouTube URL</label><input type="text" placeholder="https://youtube.com/watch?v=..."></div>
+          <div class="field"><label>Title</label><input type="text" placeholder="Video title"></div>
+          <div class="field"><label>Access tier</label>
+            <select><option>FREE</option><option>PREMIUM</option></select>
+          </div>
+          <button class="btn btn-gold btn-block" onclick="showToast('Video added','success')">Add video</button>
+        </div>
+        <div class="glass-strong" style="padding:24px;">
+          <h3 style="font-family:var(--font-display);color:#fff;font-size:16px;margin-bottom:16px;">Existing videos</h3>
+          <div id="admin-video-list"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- RESOURCES TAB -->
+    <div class="admin-panel" id="admin-resources" style="display:none;">
+      <div class="two-col">
+        <div class="glass-strong" style="padding:24px;">
+          <h3 style="font-family:var(--font-display);color:#fff;font-size:16px;margin-bottom:6px;">Add resources</h3>
+          <p class="muted" style="font-size:12.5px;margin-bottom:16px;">Type: blog · pdf · book</p>
+          <form onsubmit="handleAdminUpload(event)">
+            <div class="field"><label>Resource link</label><input type="text" placeholder="https://..."></div>
+            <div class="field"><label>Resource title</label><input type="text" name="resTitle" required placeholder="e.g. Weekly Bias Worksheet"></div>
+            <div class="field"><label>Resource description</label><textarea rows="3" placeholder="Short description"></textarea></div>
+            <div class="field"><label>Type</label>
+              <select name="resType"><option>PDF</option><option>PPTX</option><option>Book</option></select>
+            </div>
+            <div class="field"><label>Resource image (optional)</label><input type="file"></div>
+            <button type="submit" class="btn btn-gold btn-block">Upload</button>
+          </form>
+        </div>
+        <div class="glass-strong" style="padding:24px;">
+          <h3 style="font-family:var(--font-display);color:#fff;font-size:16px;margin-bottom:16px;">Resources</h3>
+          <table>
+            <thead><tr><th>Title</th><th>Type</th><th>Tier</th><th></th></tr></thead>
+            <tbody id="admin-table-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- BLOGS TAB -->
+    <div class="admin-panel" id="admin-blogs" style="display:none;">
+      <div class="glass-strong" style="padding:24px;max-width:520px;">
+        <h3 style="font-family:var(--font-display);color:#fff;font-size:16px;margin-bottom:16px;">New blog post</h3>
+        <div class="field"><label>Title</label><input type="text" placeholder="Post title"></div>
+        <div class="field"><label>Body</label><textarea rows="5" placeholder="Write your post..."></textarea></div>
+        <button class="btn btn-gold btn-block" onclick="showToast('Blog post published','success')">Publish</button>
+      </div>
+    </div>
+
+    <!-- EVENTS TAB -->
+    <div class="admin-panel" id="admin-events" style="display:none;">
+      <div class="glass-strong" style="padding:24px;max-width:520px;">
+        <h3 style="font-family:var(--font-display);color:#fff;font-size:16px;margin-bottom:16px;">New event</h3>
+        <div class="field"><label>Event image</label><input type="file"></div>
+        <div class="field"><label>Event name</label><input type="text" placeholder="e.g. FOMC Live Breakdown"></div>
+        <div class="field"><label>Event description</label><textarea rows="3"></textarea></div>
+        <div class="field"><label>Presenters</label><input type="text" placeholder="Joshua Adeshina"></div>
+        <div class="field"><label>Google Maps / URL link</label><input type="text" placeholder="https://..."></div>
+        <button class="btn btn-gold btn-block" onclick="showToast('Event created','success')">Upload</button>
+      </div>
+    </div>
+
+    <!-- FAQ TAB -->
+    <div class="admin-panel" id="admin-faq" style="display:none;">
+      <div class="glass-strong" style="padding:24px;max-width:520px;">
+        <h3 style="font-family:var(--font-display);color:#fff;font-size:16px;margin-bottom:16px;">New FAQ</h3>
+        <div class="field"><label>Question</label><input type="text" placeholder="Frequently asked question"></div>
+        <div class="field"><label>Answer</label><textarea rows="3"></textarea></div>
+        <button class="btn btn-gold btn-block" onclick="showToast('FAQ added','success')">Add FAQ</button>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<script src="app.js"></script>
+<script>
+  renderAdminTable();
+  renderVideos("#admin-video-list", videos);
+
+  function showAdminTab(name){
+    document.querySelectorAll(".admin-panel").forEach(p => p.style.display = "none");
+    document.getElementById("admin-"+name).style.display = "block";
+    document.querySelectorAll(".admin-tab").forEach(t => t.classList.toggle("active", t.dataset.admintab===name));
+    document.querySelectorAll(".side-link").forEach(s => s.classList.remove("active"));
+  }
+  document.querySelectorAll(".admin-tab").forEach(tab=>{
+    tab.addEventListener("click", ()=> showAdminTab(tab.dataset.admintab));
+  });
+</script>
+</body>
+</html>

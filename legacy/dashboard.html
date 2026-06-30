@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JFX — Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="dash-shell">
+  <aside class="sidebar">
+    <div class="brand"><span class="dot"></span>JFX</div>
+    <a href="dashboard.html" class="side-link active"><span class="ic">▣</span>Dashboard</a>
+    <a href="home.html" class="side-link"><span class="ic">▶</span>Videos</a>
+    <a href="home.html" class="side-link"><span class="ic">📄</span>Resources</a>
+    <a href="home.html" class="side-link"><span class="ic">🖼</span>Gallery</a>
+    <a href="#" class="side-link"><span class="ic">⚙</span>Services</a>
+    <a href="#" class="side-link"><span class="ic">✈</span>Telegram</a>
+    <a href="#" class="side-link"><span class="ic">♥</span>Customer Support</a>
+    <div class="sidebar-bottom">
+      <a href="index.html" class="side-link"><span class="ic">↩</span>Log out</a>
+    </div>
+  </aside>
+
+  <main class="dash-main">
+    <div class="dash-topbar">
+      <div>
+        <h1>Welcome back, Joshua</h1>
+        <div class="sub">Here's where you left off.</div>
+      </div>
+      <a href="home.html" class="btn btn-gold btn-sm">Browse content</a>
+    </div>
+
+    <div class="kpi-grid">
+      <div class="glass kpi">
+        <div class="k-label">Courses Progress</div>
+        <div class="k-value">75%</div>
+        <div class="progress-bar"><div style="width:75%"></div></div>
+      </div>
+      <div class="glass kpi">
+        <div class="k-label">Win Rate</div>
+        <div class="k-value">92%</div>
+        <div class="k-delta up" style="color:var(--green)">▲ 4.2% this month</div>
+      </div>
+      <div class="glass kpi">
+        <div class="k-label">Saved Videos</div>
+        <div class="k-value">14</div>
+        <div class="k-delta muted">3 new this week</div>
+      </div>
+      <div class="glass kpi">
+        <div class="k-label">Saved Resources</div>
+        <div class="k-value">8</div>
+        <div class="k-delta muted">2 premium unlocked</div>
+      </div>
+    </div>
+
+    <div class="two-col" style="margin-bottom:26px;">
+      <div class="glass-strong" style="padding:24px;">
+        <div class="section-head" style="margin-bottom:14px;">
+          <h3 style="font-family:var(--font-display);color:#fff;font-size:17px;">Performance</h3>
+          <span class="muted" style="font-size:12px;">last 30 days</span>
+        </div>
+        <canvas id="perf-spark" class="spark" style="height:110px;"></canvas>
+      </div>
+      <div class="glass-strong" style="padding:24px;">
+        <h3 style="font-family:var(--font-display);color:#fff;font-size:17px;margin-bottom:14px;">Recommended for you</h3>
+        <div id="recommended-list"></div>
+      </div>
+    </div>
+
+    <div class="section-head"><div><span class="eyebrow">My Library</span><h2 class="section-title">Saved videos</h2></div></div>
+    <div class="grid-4" id="saved-videos" style="margin-bottom:34px;"></div>
+
+    <div class="section-head"><div><span class="eyebrow">My Library</span><h2 class="section-title">Saved resources</h2></div></div>
+    <div class="grid-3" id="saved-resources" style="margin-bottom:10px;"></div>
+  </main>
+</div>
+
+<!-- Premium modal -->
+<div class="modal-overlay" id="premium-modal">
+  <div class="glass-strong modal-box">
+    <span class="modal-close" onclick="closeModal('premium-modal')">✕</span>
+    <div id="pay-step">
+      <h3>This is premium content</h3>
+      <p>Unlock "<span data-premium-title>resource</span>" to view and download.</p>
+      <div class="field"><label>Name</label><input type="text" placeholder="Your name"></div>
+      <div class="field"><label>Email</label><input type="email" placeholder="you@email.com"></div>
+      <button id="pay-btn" class="btn btn-gold btn-block" onclick="mockPayment()">Pay & Unlock (mock)</button>
+    </div>
+    <div id="unlock-step" style="display:none;">
+      <h3>Unlocked 🎉</h3>
+      <p>Payment confirmed. Your download is ready.</p>
+      <button class="btn btn-gold btn-block" onclick="showToast('Downloading file…','success'); closeModal('premium-modal')">Download file</button>
+    </div>
+  </div>
+</div>
+
+<script src="app.js"></script>
+<script>
+  renderVideos("#saved-videos", videos.slice(0,4));
+  renderResources("#saved-resources", resources);
+  renderVideos("#recommended-list", videos.slice(2,3));
+  drawSpark("perf-spark", [10,14,12,18,15,22,19,26,23,29,27,33], "#d4af37");
+</script>
+</body>
+</html>

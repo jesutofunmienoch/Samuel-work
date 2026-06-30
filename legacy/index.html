@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JFX — Trade With Structure</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<nav class="topnav">
+  <div class="wrap">
+    <a href="index.html" class="brand"><span class="dot"></span>JFX</a>
+    <div class="nav-links">
+      <a href="index.html" class="active">Welcome</a>
+      <a href="home.html">Home</a>
+      <a href="#services">Services</a>
+      <a href="#contact">Contact</a>
+    </div>
+    <div class="nav-cta">
+      <a href="auth.html" class="btn btn-ghost btn-sm">Log in</a>
+      <a href="auth.html" class="btn btn-gold btn-sm">Register</a>
+    </div>
+  </div>
+</nav>
+
+<div class="ticker"><div class="ticker-track"></div></div>
+
+<!-- HERO -->
+<header class="hero">
+  <div class="wrap hero-grid">
+    <div>
+      <span class="eyebrow">Trading Education · Mentorship · Signals</span>
+      <h1>Trade with a <em>process</em>, not a feeling.</h1>
+      <p class="lead">Joshua runs a structured curriculum for traders who are tired of guessing — order flow, risk frameworks, and a community that actually reviews its trades.</p>
+      <div class="hero-actions">
+        <a href="auth.html" class="btn btn-gold">Start Free — Register</a>
+        <a href="auth.html" class="btn btn-ghost">I have an account</a>
+      </div>
+    </div>
+    <div class="glass-strong hero-card">
+      <div class="avatar-ring">SA</div>
+      <h3>Joshua Adeshina</h3>
+      <p class="muted" style="font-size:13px;">Lead Mentor, JFX Trading Desk</p>
+      <canvas id="hero-spark" class="spark"></canvas>
+      <div class="stat-row">
+        <div><div class="stat-num">5</div><div class="stat-lbl">Years Trading</div></div>
+        <div><div class="stat-num">340+</div><div class="stat-lbl">Students Mentored</div></div>
+        <div><div class="stat-num">$1.2M</div><div class="stat-lbl">FX Managed</div></div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- ABOUT -->
+<section class="wrap" style="padding:50px 0;">
+  <div class="section-head">
+    <div>
+      <span class="eyebrow">About</span>
+      <h2 class="section-title">Five years in the market, taught without the fluff</h2>
+    </div>
+  </div>
+  <p class="muted" style="max-width:680px;font-size:15px;">JFX started as a personal trade journal and grew into a desk: live signals, recorded breakdowns, and a dashboard that tracks what you've actually learned instead of how many videos you've watched. No "get rich" promises — just the same risk framework used on real capital.</p>
+</section>
+
+<!-- SERVICES -->
+<section id="services" class="wrap" style="padding:30px 0 60px;">
+  <div class="section-head">
+    <div><span class="eyebrow">Services</span><h2 class="section-title">What you get inside</h2></div>
+  </div>
+  <div class="grid-3">
+    <div class="glass card">
+      <div class="icon">◎</div>
+      <h4>One-on-One Mentorship</h4>
+      <p>Weekly review sessions on your own charts and trade journal, not generic case studies.</p>
+    </div>
+    <div class="glass card">
+      <div class="icon">⚡</div>
+      <h4>Live Signals</h4>
+      <p>Real-time entries across FX and crypto, delivered with the full reasoning attached.</p>
+    </div>
+    <div class="glass card">
+      <div class="icon">▣</div>
+      <h4>Premium Video Library</h4>
+      <p>Structured course content from market structure basics through advanced risk modelling.</p>
+    </div>
+  </div>
+</section>
+
+<!-- YOUTUBE PREVIEW -->
+<section class="wrap" style="padding:0 0 60px;">
+  <div class="section-head">
+    <div><span class="eyebrow">Latest Lessons</span><h2 class="section-title">From the video library</h2></div>
+    <a href="home.html" class="btn btn-ghost btn-sm">View all</a>
+  </div>
+  <div class="grid-4" id="home-video-preview"></div>
+</section>
+
+<!-- TESTIMONIALS -->
+<section class="wrap" style="padding:0 0 60px;">
+  <div class="section-head"><div><span class="eyebrow">Reviews</span><h2 class="section-title">What traders say</h2></div></div>
+  <div class="grid-3">
+    <div class="glass testimonial">
+      <p>"Six months in and my biggest change isn't entries — it's that I finally have a risk plan I follow."</p>
+      <div class="who"><div class="initial">T</div><div><div class="name">Tunde O.</div><div class="role">Forex, 8 months</div></div></div>
+    </div>
+    <div class="glass testimonial">
+      <p>"The weekly review calls caught mistakes I didn't even know I was repeating."</p>
+      <div class="who"><div class="initial">C</div><div><div class="name">Chiamaka N.</div><div class="role">Crypto, 1 year</div></div></div>
+    </div>
+    <div class="glass testimonial">
+      <p>"First mentor who actually shows the losing trades too."</p>
+      <div class="who"><div class="initial">D</div><div><div class="name">David K.</div><div class="role">Indices, 4 months</div></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact" class="wrap" style="padding:0 0 70px;">
+  <div class="contact-grid">
+    <div>
+      <span class="eyebrow">Get in touch</span>
+      <h2 class="section-title" style="margin-bottom:14px;">Questions before you join?</h2>
+      <p class="muted">Send a message and the desk will get back to you within a day. For urgent support, use the Telegram channel in your dashboard once registered.</p>
+    </div>
+    <form class="glass-strong" style="padding:28px;">
+      <div class="field"><label>Full name</label><input type="text" placeholder="Your name"></div>
+      <div class="field"><label>Email</label><input type="email" placeholder="you@email.com"></div>
+      <div class="field"><label>Message</label><textarea rows="4" placeholder="How can we help?"></textarea></div>
+      <button type="button" class="btn btn-gold btn-block" onclick="showToast('Message sent — we will reply within 24h.', 'success')">Send message</button>
+    </form>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div class="footer-grid">
+      <div>
+        <div class="brand" style="margin-bottom:12px;"><span class="dot"></span>JFX</div>
+        <p style="max-width:260px;">Structured trading education and mentorship — built on real, reviewed trades.</p>
+      </div>
+      <div><h5>Platform</h5><a href="home.html">Home</a><a href="auth.html">Register</a><a href="dashboard.html">Dashboard</a></div>
+      <div><h5>Resources</h5><a href="#">Templates</a><a href="#">Indicators</a><a href="#">Trading Journal</a></div>
+      <div><h5>Contact</h5><a href="#contact">Email Us</a><a href="#">Telegram</a><a href="#">WhatsApp</a></div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2026 JFX Trading Desk. All rights reserved.</span>
+      <span>Educational content only — not financial advice.</span>
+    </div>
+  </div>
+</footer>
+
+<script src="app.js"></script>
+<script>
+  renderVideos("#home-video-preview", videos.slice(0,4));
+  drawSpark("hero-spark", [12,14,11,18,16,22,20,26,24,30], "#d4af37");
+</script>
+</body>
+</html>

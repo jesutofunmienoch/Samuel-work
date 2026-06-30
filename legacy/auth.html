@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JFX — Log in or Register</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<nav class="topnav">
+  <div class="wrap">
+    <a href="index.html" class="brand"><span class="dot"></span>JFX</a>
+    <div class="nav-links"><a href="index.html">Welcome</a><a href="home.html">Home</a></div>
+    <div class="nav-cta"></div>
+  </div>
+</nav>
+
+<div class="auth-shell">
+  <div class="glass-strong auth-box">
+    <div style="text-align:center;margin-bottom:24px;">
+      <span class="eyebrow">Get started</span>
+      <h2 class="section-title" style="font-size:22px;margin-top:6px;">Welcome to JFX</h2>
+    </div>
+
+    <div class="auth-tabs">
+      <div class="auth-tab active" data-tab="login" onclick="switchAuthTab('login')">Log in</div>
+      <div class="auth-tab" data-tab="register" onclick="switchAuthTab('register')">Register</div>
+    </div>
+
+    <!-- LOGIN -->
+    <div class="auth-panel active" id="panel-login">
+      <form id="login-form" onsubmit="handleLogin(event, 'login-form')">
+        <div class="field">
+          <label>Email</label>
+          <input type="email" name="email" required placeholder="you@email.com">
+          <div class="field-error">This field is required</div>
+        </div>
+        <div class="field">
+          <label>Password</label>
+          <input type="password" name="password" required placeholder="••••••••">
+          <div class="field-error">This field is required</div>
+        </div>
+        <button type="submit" class="btn btn-gold btn-block">Log in</button>
+        <p class="muted" style="text-align:center;font-size:12.5px;margin-top:16px;">No account? <a style="color:var(--gold-soft);cursor:pointer;" onclick="switchAuthTab('register')">Register instead</a></p>
+      </form>
+    </div>
+
+    <!-- REGISTER -->
+    <div class="auth-panel" id="panel-register">
+      <form id="register-form" onsubmit="handleLogin(event, 'register-form')">
+        <div class="field">
+          <label>Full name</label>
+          <input type="text" name="fullname" required placeholder="Your full name">
+          <div class="field-error">This field is required</div>
+        </div>
+        <div class="field">
+          <label>Email</label>
+          <input type="email" name="email" required placeholder="you@email.com">
+          <div class="field-error">This field is required</div>
+        </div>
+        <div class="field">
+          <label>Password</label>
+          <input type="password" name="password" required placeholder="Create a password">
+          <div class="field-error">This field is required</div>
+        </div>
+        <button type="submit" class="btn btn-gold btn-block">Create account</button>
+        <p class="muted" style="text-align:center;font-size:12.5px;margin-top:16px;">Already have an account? <a style="color:var(--gold-soft);cursor:pointer;" onclick="switchAuthTab('login')">Log in</a></p>
+      </form>
+    </div>
+  </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
