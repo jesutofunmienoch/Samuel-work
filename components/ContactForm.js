@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { createClient } from "@/lib/supabase/client";
 import { useToast } from "@/components/Toast";
 
 export default function ContactForm() {
@@ -12,19 +13,26 @@ export default function ContactForm() {
     setForm((f) => ({ ...f, [k]: v }));
   }
 
-  function submit(e) {
+  async function submit(e) {
     e.preventDefault();
     if (!form.name.trim() || !form.email.trim() || !form.message.trim()) {
       showToast("Please fill in all fields", "error");
       return;
     }
     setSending(true);
-    // No backend mailer is configured; simulate a send.
-    setTimeout(() => {
-      setSending(false);
-      setForm({ name: "", email: "", message: "" });
-      showToast("Message sent — we will reply within 24h.", "success");
-    }, 800);
+    const supabase = createClient();
+    const { error } = await supabase.from("contact_messages").insert({
+      name: form.name.trim(),
+      email: form.email.trim(),
+      message: form.message.trim(),
+    });
+    setSending(false);
+    if (error) {
+      showToast(error.message, "error");
+      return;
+    }
+    setForm({ name: "", email: "", message: "" });
+    showToast("Message sent — Joshua will reply within 24h.", "success");
   }
 
   return (

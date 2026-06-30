@@ -1,40 +1,56 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { useToast } from "@/components/Toast";
 
 const TABS = [
-  { key: "videos", label: "Videos" },
+  { key: "indicators", label: "Indicators" },
+  { key: "templates", label: "Templates" },
+  { key: "news", label: "News" },
+  { key: "events", label: "Events" },
   { key: "resources", label: "Resources" },
   { key: "blogs", label: "Blog posts" },
-  { key: "events", label: "Events" },
   { key: "faq", label: "FAQs" },
+  { key: "messages", label: "Contact inbox" },
+  { key: "chat", label: "User chats" },
 ];
 
 export default function AdminClient({
-  initialVideos,
+  adminId,
+  stats,
   initialResources,
   initialBlogs,
   initialEvents,
   initialFaqs,
-  stats,
+  initialIndicators,
+  initialTemplates,
+  initialNews,
+  initialContact,
+  initialChat,
+  profiles,
 }) {
   const router = useRouter();
   const { showToast } = useToast();
-  const supabase = createClient();
+  const supabase = useRef(createClient()).current;
 
-  const [tab, setTab] = useState("videos");
-  const [videos, setVideos] = useState(initialVideos);
-  const [resources, setResources] = useState(initialResources);
-  const [blogs, setBlogs] = useState(initialBlogs);
-  const [events, setEvents] = useState(initialEvents);
-  const [faqs, setFaqs] = useState(initialFaqs);
+  const [tab, setTab] = useState("indicators");
   const [busy, setBusy] = useState(false);
 
-  async function insertRow(table, payload, setter) {
+  const [indicators, setIndicators] = useState(initialIndicators);
+  const [templates, setTemplates] = useState(initialTemplates);
+  const [news, setNews] = useState(initialNews);
+  const [events, setEvents] = useState(initialEvents);
+  const [resources, setResources] = useState(initialResources);
+  const [blogs, setBlogs] = useState(initialBlogs);
+  const [faqs, setFaqs] = useState(initialFaqs);
+  const [contact, setContact] = useState(initialContact);
+  const [chat, setChat] = useState(initialChat);
+
+  // ---------- generic CRUD ----------
+  async function insertRow(table, payload, setter, reset) {
     setBusy(true);
     const { data, error } = await supabase
       .from(table)
@@ -44,100 +60,20 @@ export default function AdminClient({
     setBusy(false);
     if (error) {
       showToast(error.message, "error");
-      return null;
+      return;
     }
     setter((rows) => [data, ...rows]);
     showToast("Saved", "success");
+    reset?.();
     router.refresh();
-    return data;
   }
 
   async function deleteRow(table, id, setter) {
     const { error } = await supabase.from(table).delete().eq("id", id);
-    if (error) {
-      showToast(error.message, "error");
-      return;
-    }
+    if (error) return showToast(error.message, "error");
     setter((rows) => rows.filter((r) => r.id !== id));
     showToast("Removed", "success");
     router.refresh();
-  }
-
-  // ---- form submit handlers ----
-  async function addVideo(e) {
-    e.preventDefault();
-    const f = e.target;
-    const payload = {
-      youtube_url: f.youtube_url.value.trim() || null,
-      title: f.title.value.trim(),
-      tier: f.tier.value,
-      duration: f.duration.value.trim() || null,
-      quality: f.quality.value.trim() || null,
-      views: "0",
-    };
-    if (!payload.title) return showToast("Title is required", "error");
-    const row = await insertRow("videos", payload, setVideos);
-    if (row) f.reset();
-  }
-
-  async function addResource(e) {
-    e.preventDefault();
-    const f = e.target;
-    const payload = {
-      title: f.title.value.trim(),
-      link: f.link.value.trim() || null,
-      description: f.description.value.trim() || null,
-      type: f.type.value,
-      tier: f.tier.value,
-    };
-    if (!payload.title) return showToast("Title is required", "error");
-    const row = await insertRow("resources", payload, setResources);
-    if (row) f.reset();
-  }
-
-  async function addBlog(e) {
-    e.preventDefault();
-    const f = e.target;
-    const payload = {
-      title: f.title.value.trim(),
-      body: f.body.value.trim() || null,
-      published_at: new Date().toLocaleDateString("en-US", {
-        month: "short",
-        day: "2-digit",
-      }),
-    };
-    if (!payload.title) return showToast("Title is required", "error");
-    const row = await insertRow("blogs", payload, setBlogs);
-    if (row) f.reset();
-  }
-
-  async function addEvent(e) {
-    e.preventDefault();
-    const f = e.target;
-    const payload = {
-      title: f.title.value.trim(),
-      description: f.description.value.trim() || null,
-      presenters: f.presenters.value.trim() || null,
-      link: f.link.value.trim() || null,
-      mode: f.mode.value,
-      event_date: f.event_date.value.trim() || null,
-      is_past: false,
-    };
-    if (!payload.title) return showToast("Event name is required", "error");
-    const row = await insertRow("events", payload, setEvents);
-    if (row) f.reset();
-  }
-
-  async function addFaq(e) {
-    e.preventDefault();
-    const f = e.target;
-    const payload = {
-      question: f.question.value.trim(),
-      answer: f.answer.value.trim() || null,
-    };
-    if (!payload.question) return showToast("Question is required", "error");
-    const row = await insertRow("faqs", payload, setFaqs);
-    if (row) f.reset();
   }
 
   async function logout() {
@@ -153,15 +89,153 @@ export default function AdminClient({
     marginBottom: 16,
   };
 
+  // ---------- utility content form (indicators/templates) ----------
+  function UtilityForm({ table, setter, withBody = false }) {
+    return (
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          const f = e.target;
+          const payload = {
+            title: f.title.value.trim(),
+            link: f.link.value.trim() || null,
+            image_url: f.image_url.value.trim() || null,
+          };
+          if (withBody) payload.body = f.body.value.trim() || null;
+          else payload.description = f.description.value.trim() || null;
+          if (!payload.title) return showToast("Title is required", "error");
+          insertRow(table, payload, setter, () => f.reset());
+        }}
+      >
+        <div className="field">
+          <label>Title</label>
+          <input name="title" placeholder="Title" />
+        </div>
+        <div className="field">
+          <label>{withBody ? "Body" : "Description"}</label>
+          <textarea
+            name={withBody ? "body" : "description"}
+            rows="3"
+            placeholder="Short description"
+          />
+        </div>
+        <div className="field">
+          <label>Link (download / read more)</label>
+          <input name="link" placeholder="https://..." />
+        </div>
+        <div className="field">
+          <label>Image URL</label>
+          <input name="image_url" placeholder="https://...jpg" />
+        </div>
+        <button className="btn btn-gold btn-block" disabled={busy}>
+          Publish
+        </button>
+      </form>
+    );
+  }
+
+  function UtilityTable({ rows, table, setter }) {
+    return (
+      <table>
+        <thead>
+          <tr>
+            <th>Title</th>
+            <th>Link</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((r) => (
+            <tr key={r.id}>
+              <td>{r.title}</td>
+              <td>{r.link ? "yes" : "—"}</td>
+              <td className="row-actions">
+                <button
+                  className="icon-btn"
+                  onClick={() => deleteRow(table, r.id, setter)}
+                >
+                  ✕
+                </button>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    );
+  }
+
+  // ---------- chat threads ----------
+  const profileById = useMemo(() => {
+    const m = {};
+    for (const p of profiles) m[p.id] = p;
+    return m;
+  }, [profiles]);
+
+  const threads = useMemo(() => {
+    const map = new Map();
+    for (const m of chat) {
+      if (!map.has(m.user_id)) map.set(m.user_id, []);
+      map.get(m.user_id).push(m);
+    }
+    return [...map.entries()].map(([userId, msgs]) => ({
+      userId,
+      msgs,
+      last: msgs[msgs.length - 1],
+      who:
+        profileById[userId]?.full_name ||
+        profileById[userId]?.email ||
+        userId.slice(0, 8),
+    }));
+  }, [chat, profileById]);
+
+  const [activeThread, setActiveThread] = useState(null);
+  const [reply, setReply] = useState("");
+
+  // realtime: pick up new chat messages (any thread) while on the chat tab
+  useEffect(() => {
+    const channel = supabase
+      .channel("admin-chat")
+      .on(
+        "postgres_changes",
+        { event: "INSERT", schema: "public", table: "chat_messages" },
+        (payload) => {
+          setChat((prev) =>
+            prev.some((m) => m.id === payload.new.id)
+              ? prev
+              : [...prev, payload.new]
+          );
+        }
+      )
+      .subscribe();
+    return () => supabase.removeChannel(channel);
+  }, [supabase]);
+
+  async function sendReply(e) {
+    e.preventDefault();
+    const body = reply.trim();
+    if (!body || !activeThread) return;
+    const { data, error } = await supabase
+      .from("chat_messages")
+      .insert({ user_id: activeThread, sender: "admin", body })
+      .select()
+      .single();
+    if (error) return showToast(error.message, "error");
+    setReply("");
+    setChat((prev) =>
+      prev.some((m) => m.id === data.id) ? prev : [...prev, data]
+    );
+  }
+
+  const activeMsgs = chat
+    .filter((m) => m.user_id === activeThread)
+    .sort((a, b) => new Date(a.created_at) - new Date(b.created_at));
+
   return (
     <div className="dash-shell">
       <aside className="sidebar">
         <div className="brand">
           <span className="dot"></span>JFX{" "}
-          <span
-            className="muted"
-            style={{ fontSize: 11, fontWeight: 500 }}
-          >
+          <span className="muted" style={{ fontSize: 11, fontWeight: 500 }}>
             /admin
           </span>
         </div>
@@ -193,27 +267,22 @@ export default function AdminClient({
           </div>
         </div>
 
-        {/* STATS */}
         <div className="kpi-grid">
           <div className="glass kpi">
             <div className="k-label">Total Users</div>
-            <div className="k-value">{stats.users.toLocaleString()}</div>
-            <div className="k-delta muted">registered accounts</div>
-          </div>
-          <div className="glass kpi">
-            <div className="k-label">Total Videos</div>
-            <div className="k-value">{videos.length}</div>
-            <div className="k-delta muted">in library</div>
-          </div>
-          <div className="glass kpi">
-            <div className="k-label">Total Resources</div>
-            <div className="k-value">{resources.length}</div>
-            <div className="k-delta muted">downloadable</div>
+            <div className="k-value">{stats.users}</div>
           </div>
           <div className="glass kpi">
             <div className="k-label">Active Premium</div>
             <div className="k-value">{stats.premium}</div>
-            <div className="k-delta muted">premium members</div>
+          </div>
+          <div className="glass kpi">
+            <div className="k-label">Events</div>
+            <div className="k-value">{events.length}</div>
+          </div>
+          <div className="glass kpi">
+            <div className="k-label">Contact messages</div>
+            <div className="k-value">{contact.length}</div>
           </div>
         </div>
 
@@ -229,68 +298,137 @@ export default function AdminClient({
           ))}
         </div>
 
-        {/* VIDEOS */}
-        {tab === "videos" && (
+        {/* INDICATORS */}
+        {tab === "indicators" && (
           <div className="two-col">
             <div className="glass-strong" style={{ padding: 24 }}>
-              <h3 style={h3}>Add new video</h3>
-              <form onSubmit={addVideo}>
+              <h3 style={h3}>Post an indicator</h3>
+              <UtilityForm table="indicators" setter={setIndicators} />
+            </div>
+            <div className="glass-strong" style={{ padding: 24 }}>
+              <h3 style={h3}>Indicators</h3>
+              <UtilityTable rows={indicators} table="indicators" setter={setIndicators} />
+            </div>
+          </div>
+        )}
+
+        {/* TEMPLATES */}
+        {tab === "templates" && (
+          <div className="two-col">
+            <div className="glass-strong" style={{ padding: 24 }}>
+              <h3 style={h3}>Post a template</h3>
+              <UtilityForm table="templates" setter={setTemplates} />
+            </div>
+            <div className="glass-strong" style={{ padding: 24 }}>
+              <h3 style={h3}>Templates</h3>
+              <UtilityTable rows={templates} table="templates" setter={setTemplates} />
+            </div>
+          </div>
+        )}
+
+        {/* NEWS */}
+        {tab === "news" && (
+          <div className="two-col">
+            <div className="glass-strong" style={{ padding: 24 }}>
+              <h3 style={h3}>Post trading news</h3>
+              <UtilityForm table="news" setter={setNews} withBody />
+            </div>
+            <div className="glass-strong" style={{ padding: 24 }}>
+              <h3 style={h3}>News</h3>
+              <UtilityTable rows={news} table="news" setter={setNews} />
+            </div>
+          </div>
+        )}
+
+        {/* EVENTS */}
+        {tab === "events" && (
+          <div className="two-col">
+            <div className="glass-strong" style={{ padding: 24 }}>
+              <h3 style={h3}>Create an event</h3>
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  const f = e.target;
+                  const payload = {
+                    title: f.title.value.trim(),
+                    location: f.location.value.trim() || null,
+                    image_url: f.image_url.value.trim() || null,
+                    event_date: f.event_date.value.trim() || null,
+                    mode: f.mode.value,
+                    description: f.description.value.trim() || null,
+                    presenters: f.presenters.value.trim() || null,
+                    link: f.link.value.trim() || null,
+                    is_past: false,
+                  };
+                  if (!payload.title)
+                    return showToast("Event name is required", "error");
+                  if (!payload.location)
+                    return showToast("Location is required", "error");
+                  insertRow("events", payload, setEvents, () => f.reset());
+                }}
+              >
                 <div className="field">
-                  <label>YouTube URL</label>
-                  <input
-                    name="youtube_url"
-                    type="text"
-                    placeholder="https://youtube.com/watch?v=..."
-                  />
+                  <label>Event name *</label>
+                  <input name="title" placeholder="e.g. Lagos Trading Summit" />
                 </div>
                 <div className="field">
-                  <label>Title</label>
-                  <input name="title" type="text" placeholder="Video title" />
+                  <label>Location *</label>
+                  <input name="location" placeholder="e.g. Lagos, Nigeria" />
                 </div>
                 <div className="field">
-                  <label>Duration</label>
-                  <input name="duration" type="text" placeholder="18:24" />
+                  <label>Event image URL</label>
+                  <input name="image_url" placeholder="https://...jpg" />
                 </div>
                 <div className="field">
-                  <label>Quality</label>
-                  <input name="quality" type="text" placeholder="1080p" />
+                  <label>Date</label>
+                  <input name="event_date" placeholder="Jul 04" />
                 </div>
                 <div className="field">
-                  <label>Access tier</label>
-                  <select name="tier" defaultValue="FREE">
-                    <option>FREE</option>
-                    <option>PREMIUM</option>
+                  <label>Mode</label>
+                  <select name="mode" defaultValue="In person">
+                    <option>In person</option>
+                    <option>Zoom</option>
+                    <option>Telegram</option>
                   </select>
                 </div>
-                <button
-                  type="submit"
-                  className="btn btn-gold btn-block"
-                  disabled={busy}
-                >
-                  Add video
+                <div className="field">
+                  <label>Description</label>
+                  <textarea name="description" rows="3" />
+                </div>
+                <div className="field">
+                  <label>Presenters</label>
+                  <input name="presenters" placeholder="Joshua Adeshina" />
+                </div>
+                <div className="field">
+                  <label>Maps / details link</label>
+                  <input name="link" placeholder="https://maps.google.com/..." />
+                </div>
+                <button className="btn btn-gold btn-block" disabled={busy}>
+                  Upload event
                 </button>
               </form>
             </div>
             <div className="glass-strong" style={{ padding: 24 }}>
-              <h3 style={h3}>Existing videos</h3>
+              <h3 style={h3}>Events</h3>
               <table>
                 <thead>
                   <tr>
-                    <th>Title</th>
-                    <th>Tier</th>
+                    <th>Name</th>
+                    <th>Location</th>
+                    <th>Date</th>
                     <th></th>
                   </tr>
                 </thead>
                 <tbody>
-                  {videos.map((v) => (
-                    <tr key={v.id}>
-                      <td>{v.title}</td>
-                      <td>{v.tier}</td>
+                  {events.map((ev) => (
+                    <tr key={ev.id}>
+                      <td>{ev.title}</td>
+                      <td>{ev.location || "—"}</td>
+                      <td>{ev.event_date || "—"}</td>
                       <td className="row-actions">
                         <button
                           className="icon-btn"
-                          title="Delete"
-                          onClick={() => deleteRow("videos", v.id, setVideos)}
+                          onClick={() => deleteRow("events", ev.id, setEvents)}
                         >
                           ✕
                         </button>
@@ -307,33 +445,34 @@ export default function AdminClient({
         {tab === "resources" && (
           <div className="two-col">
             <div className="glass-strong" style={{ padding: 24 }}>
-              <h3 style={{ ...h3, marginBottom: 6 }}>Add resources</h3>
-              <p
-                className="muted"
-                style={{ fontSize: 12.5, marginBottom: 16 }}
+              <h3 style={h3}>Add a resource</h3>
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  const f = e.target;
+                  const payload = {
+                    title: f.title.value.trim(),
+                    link: f.link.value.trim() || null,
+                    description: f.description.value.trim() || null,
+                    type: f.type.value,
+                    tier: f.tier.value,
+                  };
+                  if (!payload.title)
+                    return showToast("Title is required", "error");
+                  insertRow("resources", payload, setResources, () => f.reset());
+                }}
               >
-                Type: PDF · PPTX · Book
-              </p>
-              <form onSubmit={addResource}>
                 <div className="field">
                   <label>Resource link</label>
-                  <input name="link" type="text" placeholder="https://..." />
+                  <input name="link" placeholder="https://..." />
                 </div>
                 <div className="field">
-                  <label>Resource title</label>
-                  <input
-                    name="title"
-                    type="text"
-                    placeholder="e.g. Weekly Bias Worksheet"
-                  />
+                  <label>Title</label>
+                  <input name="title" placeholder="e.g. Weekly Bias Worksheet" />
                 </div>
                 <div className="field">
-                  <label>Resource description</label>
-                  <textarea
-                    name="description"
-                    rows="3"
-                    placeholder="Short description"
-                  />
+                  <label>Description</label>
+                  <textarea name="description" rows="3" />
                 </div>
                 <div className="field">
                   <label>Type</label>
@@ -350,11 +489,7 @@ export default function AdminClient({
                     <option>PREMIUM</option>
                   </select>
                 </div>
-                <button
-                  type="submit"
-                  className="btn btn-gold btn-block"
-                  disabled={busy}
-                >
+                <button className="btn btn-gold btn-block" disabled={busy}>
                   Upload
                 </button>
               </form>
@@ -379,7 +514,6 @@ export default function AdminClient({
                       <td className="row-actions">
                         <button
                           className="icon-btn"
-                          title="Delete"
                           onClick={() =>
                             deleteRow("resources", r.id, setResources)
                           }
@@ -400,24 +534,32 @@ export default function AdminClient({
           <div className="two-col">
             <div className="glass-strong" style={{ padding: 24 }}>
               <h3 style={h3}>New blog post</h3>
-              <form onSubmit={addBlog}>
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  const f = e.target;
+                  const payload = {
+                    title: f.title.value.trim(),
+                    body: f.body.value.trim() || null,
+                    published_at: new Date().toLocaleDateString("en-US", {
+                      month: "short",
+                      day: "2-digit",
+                    }),
+                  };
+                  if (!payload.title)
+                    return showToast("Title is required", "error");
+                  insertRow("blogs", payload, setBlogs, () => f.reset());
+                }}
+              >
                 <div className="field">
                   <label>Title</label>
-                  <input name="title" type="text" placeholder="Post title" />
+                  <input name="title" placeholder="Post title" />
                 </div>
                 <div className="field">
                   <label>Body</label>
-                  <textarea
-                    name="body"
-                    rows="5"
-                    placeholder="Write your post..."
-                  />
+                  <textarea name="body" rows="5" placeholder="Write your post..." />
                 </div>
-                <button
-                  type="submit"
-                  className="btn btn-gold btn-block"
-                  disabled={busy}
-                >
+                <button className="btn btn-gold btn-block" disabled={busy}>
                   Publish
                 </button>
               </form>
@@ -440,93 +582,7 @@ export default function AdminClient({
                       <td className="row-actions">
                         <button
                           className="icon-btn"
-                          title="Delete"
                           onClick={() => deleteRow("blogs", b.id, setBlogs)}
-                        >
-                          ✕
-                        </button>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </div>
-        )}
-
-        {/* EVENTS */}
-        {tab === "events" && (
-          <div className="two-col">
-            <div className="glass-strong" style={{ padding: 24 }}>
-              <h3 style={h3}>New event</h3>
-              <form onSubmit={addEvent}>
-                <div className="field">
-                  <label>Event name</label>
-                  <input
-                    name="title"
-                    type="text"
-                    placeholder="e.g. FOMC Live Breakdown"
-                  />
-                </div>
-                <div className="field">
-                  <label>Event description</label>
-                  <textarea name="description" rows="3" />
-                </div>
-                <div className="field">
-                  <label>Presenters</label>
-                  <input
-                    name="presenters"
-                    type="text"
-                    placeholder="Joshua Adeshina"
-                  />
-                </div>
-                <div className="field">
-                  <label>Date</label>
-                  <input name="event_date" type="text" placeholder="Jul 03" />
-                </div>
-                <div className="field">
-                  <label>Mode</label>
-                  <select name="mode" defaultValue="Zoom">
-                    <option>Zoom</option>
-                    <option>Telegram</option>
-                    <option>In person</option>
-                  </select>
-                </div>
-                <div className="field">
-                  <label>Maps / URL link</label>
-                  <input name="link" type="text" placeholder="https://..." />
-                </div>
-                <button
-                  type="submit"
-                  className="btn btn-gold btn-block"
-                  disabled={busy}
-                >
-                  Upload
-                </button>
-              </form>
-            </div>
-            <div className="glass-strong" style={{ padding: 24 }}>
-              <h3 style={h3}>Events</h3>
-              <table>
-                <thead>
-                  <tr>
-                    <th>Title</th>
-                    <th>Date</th>
-                    <th>Status</th>
-                    <th></th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {events.map((ev) => (
-                    <tr key={ev.id}>
-                      <td>{ev.title}</td>
-                      <td>{ev.event_date}</td>
-                      <td>{ev.is_past ? "Past" : "Upcoming"}</td>
-                      <td className="row-actions">
-                        <button
-                          className="icon-btn"
-                          title="Delete"
-                          onClick={() => deleteRow("events", ev.id, setEvents)}
                         >
                           ✕
                         </button>
@@ -544,24 +600,28 @@ export default function AdminClient({
           <div className="two-col">
             <div className="glass-strong" style={{ padding: 24 }}>
               <h3 style={h3}>New FAQ</h3>
-              <form onSubmit={addFaq}>
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  const f = e.target;
+                  const payload = {
+                    question: f.question.value.trim(),
+                    answer: f.answer.value.trim() || null,
+                  };
+                  if (!payload.question)
+                    return showToast("Question is required", "error");
+                  insertRow("faqs", payload, setFaqs, () => f.reset());
+                }}
+              >
                 <div className="field">
                   <label>Question</label>
-                  <input
-                    name="question"
-                    type="text"
-                    placeholder="Frequently asked question"
-                  />
+                  <input name="question" placeholder="Frequently asked question" />
                 </div>
                 <div className="field">
                   <label>Answer</label>
                   <textarea name="answer" rows="3" />
                 </div>
-                <button
-                  type="submit"
-                  className="btn btn-gold btn-block"
-                  disabled={busy}
-                >
+                <button className="btn btn-gold btn-block" disabled={busy}>
                   Add FAQ
                 </button>
               </form>
@@ -582,7 +642,6 @@ export default function AdminClient({
                       <td className="row-actions">
                         <button
                           className="icon-btn"
-                          title="Delete"
                           onClick={() => deleteRow("faqs", q.id, setFaqs)}
                         >
                           ✕
@@ -595,7 +654,138 @@ export default function AdminClient({
             </div>
           </div>
         )}
+
+        {/* CONTACT INBOX */}
+        {tab === "messages" && (
+          <div className="glass-strong" style={{ padding: 24 }}>
+            <h3 style={h3}>Contact messages</h3>
+            {contact.length === 0 ? (
+              <div className="empty-state">
+                <span className="empty-icon">📭</span>
+                <p>No messages yet.</p>
+              </div>
+            ) : (
+              <table>
+                <thead>
+                  <tr>
+                    <th>From</th>
+                    <th>Message</th>
+                    <th>Reply</th>
+                    <th></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {contact.map((m) => (
+                    <tr key={m.id}>
+                      <td>
+                        <strong>{m.name}</strong>
+                        <br />
+                        <span className="muted" style={{ fontSize: 12 }}>
+                          {m.email}
+                        </span>
+                      </td>
+                      <td>{m.message}</td>
+                      <td>
+                        <a
+                          className="btn btn-ghost btn-sm"
+                          href={`mailto:${m.email}?subject=Re: your message to JFX`}
+                        >
+                          Email back
+                        </a>
+                      </td>
+                      <td className="row-actions">
+                        <button
+                          className="icon-btn"
+                          onClick={() =>
+                            deleteRow("contact_messages", m.id, setContact)
+                          }
+                        >
+                          ✕
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            )}
+          </div>
+        )}
+
+        {/* USER CHATS */}
+        {tab === "chat" && (
+          <div className="two-col">
+            <div className="glass-strong" style={{ padding: 20 }}>
+              <h3 style={h3}>Conversations</h3>
+              {threads.length === 0 ? (
+                <div className="empty-state">
+                  <span className="empty-icon">💬</span>
+                  <p>No conversations yet.</p>
+                </div>
+              ) : (
+                <div className="thread-list">
+                  {threads.map((t) => (
+                    <div
+                      key={t.userId}
+                      className={`thread-item ${
+                        activeThread === t.userId ? "active" : ""
+                      }`}
+                      onClick={() => setActiveThread(t.userId)}
+                    >
+                      <strong>{t.who}</strong>
+                      <div className="muted" style={{ fontSize: 12 }}>
+                        {t.last?.body?.slice(0, 40)}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+            <div className="glass-strong" style={{ padding: 20 }}>
+              <h3 style={h3}>
+                {activeThread
+                  ? profileById[activeThread]?.full_name ||
+                    profileById[activeThread]?.email ||
+                    "Conversation"
+                  : "Select a conversation"}
+              </h3>
+              {activeThread ? (
+                <div className="chat-box">
+                  <div className="chat-scroll">
+                    {activeMsgs.map((m) => (
+                      <div key={m.id} className={`chat-bubble ${m.sender}`}>
+                        <span className="who">
+                          {m.sender === "admin" ? "You (Desk)" : t_who(m, profileById)}
+                        </span>
+                        {m.body}
+                      </div>
+                    ))}
+                  </div>
+                  <form className="chat-input-row" onSubmit={sendReply}>
+                    <input
+                      placeholder="Type a reply…"
+                      value={reply}
+                      onChange={(e) => setReply(e.target.value)}
+                    />
+                    <button className="btn btn-gold btn-sm">Send</button>
+                  </form>
+                </div>
+              ) : (
+                <div className="empty-state">
+                  <p>Pick a conversation on the left to reply.</p>
+                </div>
+              )}
+            </div>
+          </div>
+        )}
       </main>
     </div>
+  );
+}
+
+function t_who(m, profileById) {
+  return (
+    profileById[m.user_id]?.full_name ||
+    profileById[m.user_id]?.email ||
+    "User"
   );
 }

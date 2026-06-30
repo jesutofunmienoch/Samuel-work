@@ -16,26 +16,32 @@ export default async function AdminPage() {
     .select("role")
     .eq("id", user.id)
     .single();
-
-  if (profile?.role !== "admin") {
-    // Signed in but not an admin — send to their dashboard.
-    redirect("/dashboard");
-  }
+  if (profile?.role !== "admin") redirect("/dashboard");
 
   const [
-    { data: videos },
     { data: resources },
     { data: blogs },
     { data: events },
     { data: faqs },
+    { data: indicators },
+    { data: templates },
+    { data: news },
+    { data: contactMessages },
+    { data: chatMessages },
+    { data: profiles },
     { count: userCount },
     { count: premiumCount },
   ] = await Promise.all([
-    supabase.from("videos").select("*").order("created_at"),
     supabase.from("resources").select("*").order("created_at"),
     supabase.from("blogs").select("*").order("created_at", { ascending: false }),
     supabase.from("events").select("*").order("created_at"),
     supabase.from("faqs").select("*").order("created_at"),
+    supabase.from("indicators").select("*").order("created_at", { ascending: false }),
+    supabase.from("templates").select("*").order("created_at", { ascending: false }),
+    supabase.from("news").select("*").order("created_at", { ascending: false }),
+    supabase.from("contact_messages").select("*").order("created_at", { ascending: false }),
+    supabase.from("chat_messages").select("*").order("created_at", { ascending: true }),
+    supabase.from("profiles").select("id, full_name, email"),
     supabase.from("profiles").select("*", { count: "exact", head: true }),
     supabase
       .from("profiles")
@@ -45,19 +51,25 @@ export default async function AdminPage() {
 
   const stats = {
     users: userCount || 0,
-    videos: (videos || []).length,
-    resources: (resources || []).length,
     premium: premiumCount || 0,
+    events: (events || []).length,
+    messages: (contactMessages || []).length,
   };
 
   return (
     <AdminClient
-      initialVideos={videos || []}
+      adminId={user.id}
+      stats={stats}
       initialResources={resources || []}
       initialBlogs={blogs || []}
       initialEvents={events || []}
       initialFaqs={faqs || []}
-      stats={stats}
+      initialIndicators={indicators || []}
+      initialTemplates={templates || []}
+      initialNews={news || []}
+      initialContact={contactMessages || []}
+      initialChat={chatMessages || []}
+      profiles={profiles || []}
     />
   );
 }

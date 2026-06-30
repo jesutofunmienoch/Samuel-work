@@ -1,7 +1,9 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import { getChannelVideos } from "@/lib/youtube";
 import DashboardSidebar from "@/components/DashboardSidebar";
+import DashboardChat from "@/components/DashboardChat";
 import VideoGrid from "@/components/VideoGrid";
 import ResourceList from "@/components/ResourceList";
 import Spark from "@/components/Spark";
@@ -21,28 +23,39 @@ export default async function DashboardPage() {
     .eq("id", user.id)
     .single();
 
-  // Saved videos (joined) + saved resources (joined)
-  const [{ data: savedVideoRows }, { data: savedResourceRows }, { data: recVideos }] =
-    await Promise.all([
-      supabase
-        .from("saved_videos")
-        .select("video_id, videos(*)")
-        .eq("user_id", user.id),
-      supabase
-        .from("saved_resources")
-        .select("resource_id, resources(*)")
-        .eq("user_id", user.id),
-      supabase.from("videos").select("*").order("created_at").limit(1),
-    ]);
+  const [
+    { data: savedVideoRows },
+    { data: savedResourceRows },
+    recPool,
+    { data: chatRows },
+  ] = await Promise.all([
+    supabase.from("saved_videos").select("*").eq("user_id", user.id),
+    supabase
+      .from("saved_resources")
+      .select("resource_id, resources(*)")
+      .eq("user_id", user.id),
+    getChannelVideos(3),
+    supabase
+      .from("chat_messages")
+      .select("*")
+      .eq("user_id", user.id)
+      .order("created_at", { ascending: true }),
+  ]);
 
-  const savedVideos = (savedVideoRows || [])
-    .map((r) => r.videos)
-    .filter(Boolean);
+  // saved_videos rows already carry title/thumbnail/url; map to VideoGrid shape.
+  const savedVideos = (savedVideoRows || []).map((r) => ({
+    id: r.youtube_id,
+    title: r.title,
+    url: r.url,
+    thumbnail: r.thumbnail,
+    tier: "FREE",
+  }));
   const savedResources = (savedResourceRows || [])
     .map((r) => r.resources)
     .filter(Boolean);
   const savedVideoIds = savedVideos.map((v) => v.id);
   const savedResourceIds = savedResources.map((r) => r.id);
+  const recVideos = (recPool || []).slice(0, 1);
 
   const displayName =
     profile?.full_name?.trim() || user.email?.split("@")[0] || "trader";
@@ -113,22 +126,36 @@ export default async function DashboardPage() {
             />
           </div>
           <div className="glass-strong" style={{ padding: 24 }}>
-            <h3
-              style={{
-                fontFamily: "var(--font-display)",
-                color: "#fff",
-                fontSize: 17,
-                marginBottom: 14,
-              }}
-            >
-              Recommended for you
-            </h3>
-            <VideoGrid
-              videos={recVideos || []}
-              className="rec-list"
-              emptyText="No recommendations yet."
-            />
+            <div className="section-head" style={{ marginBottom: 14 }}>
+              <h3
+                style={{
+                  fontFamily: "var(--font-display)",
+                  color: "#fff",
+                  fontSize: 17,
+                }}
+              >
+                Support chat
+              </h3>
+              <span className="muted" style={{ fontSize: 12 }}>
+                live
+              </span>
+            </div>
+            <DashboardChat userId={user.id} initialMessages={chatRows || []} />
           </div>
+        </div>
+
+        <div className="section-head">
+          <div>
+            <span className="eyebrow">Recommended</span>
+            <h2 className="section-title">From the channel</h2>
+          </div>
+        </div>
+        <div style={{ marginBottom: 34 }}>
+          <VideoGrid
+            videos={recVideos || []}
+            className="grid-4"
+            emptyText="No recommendations yet."
+          />
         </div>
 
         <div className="section-head">

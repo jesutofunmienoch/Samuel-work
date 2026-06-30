@@ -1,5 +1,7 @@
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
+import { getChannelVideos } from "@/lib/youtube";
+import { PROFILE_IMAGE } from "@/lib/config";
 import TopNav from "@/components/TopNav";
 import Ticker from "@/components/Ticker";
 import Spark from "@/components/Spark";
@@ -12,14 +14,11 @@ export const dynamic = "force-dynamic";
 export default async function LandingPage() {
   const supabase = await createClient();
 
-  const [{ data: videos }, { data: testimonials }] = await Promise.all([
-    supabase
-      .from("videos")
-      .select("*")
-      .order("created_at", { ascending: true })
-      .limit(4),
+  const [{ data: testimonials }, channelVideos] = await Promise.all([
     supabase.from("testimonials").select("*").limit(3),
+    getChannelVideos(4),
   ]);
+  const videos = channelVideos;
 
   return (
     <>
@@ -51,7 +50,12 @@ export default async function LandingPage() {
             </div>
           </div>
           <div className="glass-strong hero-card">
-            <div className="avatar-ring">JA</div>
+            <img
+              className="avatar-ring avatar-img"
+              src={PROFILE_IMAGE}
+              alt="Joshua Adeshina"
+              referrerPolicy="no-referrer"
+            />
             <h3>Joshua Adeshina</h3>
             <p className="muted" style={{ fontSize: 13 }}>
               Lead Mentor, JFX Trading Desk

@@ -1,33 +1,19 @@
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
+import { getChannelVideos } from "@/lib/youtube";
+import { YOUTUBE_CHANNEL_URL } from "@/lib/config";
 import TopNav from "@/components/TopNav";
 import Ticker from "@/components/Ticker";
 import VideoGrid from "@/components/VideoGrid";
 import ResourceList from "@/components/ResourceList";
 import MarketSnapshot from "@/components/MarketSnapshot";
 import ContactForm from "@/components/ContactForm";
+import UtilityGrid from "@/components/UtilityGrid";
+import EventCards from "@/components/EventCards";
+import SocialLinks from "@/components/SocialLinks";
 import Footer from "@/components/Footer";
 
 export const dynamic = "force-dynamic";
-
-function EventList({ events }) {
-  if (!events.length) {
-    return (
-      <div className="empty-state">
-        <span className="empty-icon">📅</span>
-        <p>No events scheduled right now. Check back soon.</p>
-      </div>
-    );
-  }
-  return events.map((ev) => (
-    <div className="list-row" key={ev.id}>
-      <span>
-        {ev.title} <span className="muted">· {ev.mode}</span>
-      </span>
-      <span className="muted">{ev.event_date}</span>
-    </div>
-  ));
-}
 
 export default async function HomePage() {
   const supabase = await createClient();
@@ -36,17 +22,23 @@ export default async function HomePage() {
   } = await supabase.auth.getUser();
 
   const [
-    { data: videos },
+    videos,
     { data: resources },
     { data: events },
     { data: blogs },
     { data: faqs },
+    { data: indicators },
+    { data: templates },
+    { data: news },
   ] = await Promise.all([
-    supabase.from("videos").select("*").order("created_at"),
+    getChannelVideos(8),
     supabase.from("resources").select("*").order("created_at"),
     supabase.from("events").select("*").order("created_at"),
     supabase.from("blogs").select("*").order("created_at", { ascending: false }),
     supabase.from("faqs").select("*").order("created_at"),
+    supabase.from("indicators").select("*").order("created_at", { ascending: false }),
+    supabase.from("templates").select("*").order("created_at", { ascending: false }),
+    supabase.from("news").select("*").order("created_at", { ascending: false }),
   ]);
 
   let savedVideoIds = [];
@@ -54,14 +46,14 @@ export default async function HomePage() {
   let isPremium = false;
   if (user) {
     const [sv, sr, prof] = await Promise.all([
-      supabase.from("saved_videos").select("video_id").eq("user_id", user.id),
+      supabase.from("saved_videos").select("youtube_id").eq("user_id", user.id),
       supabase
         .from("saved_resources")
         .select("resource_id")
         .eq("user_id", user.id),
       supabase.from("profiles").select("is_premium").eq("id", user.id).single(),
     ]);
-    savedVideoIds = (sv.data || []).map((r) => r.video_id);
+    savedVideoIds = (sv.data || []).map((r) => r.youtube_id);
     savedResourceIds = (sr.data || []).map((r) => r.resource_id);
     isPremium = prof.data?.is_premium || false;
   }
@@ -88,22 +80,28 @@ export default async function HomePage() {
         </p>
       </section>
 
-      {/* VIDEO FEED */}
+      {/* VIDEO FEED — live from Joshua's YouTube channel */}
       <section className="wrap" style={{ padding: "40px 0 10px" }}>
         <div className="section-head">
           <div>
-            <span className="eyebrow">Video Library</span>
+            <span className="eyebrow">Video Library · @joshuaprime</span>
             <h2 className="section-title">Watch &amp; learn</h2>
           </div>
-          <Link href="/dashboard" className="btn btn-ghost btn-sm">
-            Go to dashboard →
-          </Link>
+          <a
+            href={YOUTUBE_CHANNEL_URL}
+            target="_blank"
+            rel="noopener"
+            className="btn btn-ghost btn-sm"
+          >
+            Visit channel →
+          </a>
         </div>
         <VideoGrid
           videos={videos || []}
           className="grid-4"
           savable
           savedIds={savedVideoIds}
+          emptyText="Could not load the channel feed right now. Please refresh."
         />
       </section>
 
@@ -141,50 +139,44 @@ export default async function HomePage() {
         <MarketSnapshot />
       </section>
 
-      {/* EVENTS + BLOGS */}
+      {/* INDICATORS / TEMPLATES / NEWS — posted from the admin utility page */}
+      {(indicators || []).length > 0 && (
+        <UtilityGrid
+          eyebrow="Trading Tools"
+          title="Indicators"
+          items={indicators}
+        />
+      )}
+      {(templates || []).length > 0 && (
+        <UtilityGrid
+          eyebrow="Trading Tools"
+          title="Templates"
+          items={templates}
+        />
+      )}
+      {(news || []).length > 0 && (
+        <UtilityGrid eyebrow="Updates" title="Trading news" items={news} />
+      )}
+
+      {/* EVENTS */}
       <section id="events" className="wrap" style={{ padding: "40px 0 10px" }}>
-        <div className="two-col">
-          <div className="glass-strong" style={{ padding: 24 }}>
-            <div className="section-head" style={{ marginBottom: 14 }}>
-              <h3
-                style={{
-                  fontFamily: "var(--font-display)",
-                  color: "#fff",
-                  fontSize: 17,
-                }}
-              >
-                Upcoming events
-              </h3>
-            </div>
-            <EventList events={upcoming} />
-          </div>
-          <div className="glass-strong" style={{ padding: 24 }}>
-            <div className="section-head" style={{ marginBottom: 14 }}>
-              <h3
-                style={{
-                  fontFamily: "var(--font-display)",
-                  color: "#fff",
-                  fontSize: 17,
-                }}
-              >
-                Latest blog posts
-              </h3>
-            </div>
-            {(blogs || []).length ? (
-              blogs.map((b) => (
-                <div className="list-row" key={b.id}>
-                  <span>{b.title}</span>
-                  <span className="muted">{b.published_at}</span>
-                </div>
-              ))
-            ) : (
-              <div className="empty-state">
-                <p>No blog posts yet.</p>
-              </div>
-            )}
+        <div className="section-head">
+          <div>
+            <span className="eyebrow">Events</span>
+            <h2 className="section-title">Upcoming events</h2>
           </div>
         </div>
-        <div className="glass-strong" style={{ padding: 24, marginTop: 20 }}>
+        <EventCards events={upcoming} />
+
+        <div className="section-head" style={{ marginTop: 36 }}>
+          <div>
+            <span className="eyebrow">Archive</span>
+            <h2 className="section-title">Previous events</h2>
+          </div>
+        </div>
+        <EventCards events={past} pastLabel />
+
+        <div className="glass-strong" style={{ padding: 24, marginTop: 30 }}>
           <div className="section-head" style={{ marginBottom: 14 }}>
             <h3
               style={{
@@ -193,10 +185,21 @@ export default async function HomePage() {
                 fontSize: 17,
               }}
             >
-              Previous events
+              Latest blog posts
             </h3>
           </div>
-          <EventList events={past} />
+          {(blogs || []).length ? (
+            blogs.map((b) => (
+              <div className="list-row" key={b.id}>
+                <span>{b.title}</span>
+                <span className="muted">{b.published_at}</span>
+              </div>
+            ))
+          ) : (
+            <div className="empty-state">
+              <p>No blog posts yet.</p>
+            </div>
+          )}
         </div>
       </section>
 
@@ -256,11 +259,11 @@ export default async function HomePage() {
             <h2 className="section-title" style={{ marginBottom: 14 }}>
               Questions before you join?
             </h2>
-            <p className="muted">
-              Send a message and the desk will get back to you within a day. For
-              urgent support, use the Telegram channel in your dashboard once
-              registered.
+            <p className="muted" style={{ marginBottom: 22 }}>
+              Send a message and the desk will get back to you within a day. You
+              can also reach Joshua directly on any of these channels:
             </p>
+            <SocialLinks />
           </div>
           <ContactForm />
         </div>
